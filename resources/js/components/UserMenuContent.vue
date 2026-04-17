@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import UserInfo from '@/components/UserInfo.vue';
+import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import type { User } from '@/types';
+import { Link } from '@inertiajs/vue3';
+import { LogOut, Settings } from 'lucide-vue-next';
+import { computed } from 'vue';
+
+interface Props {
+    user: User;
+}
+
+const props = defineProps<Props>();
+
+const profileRoute = computed(() => {
+    if (props.user.role === 'doctor') return route('doctor.profile.edit');
+    if (props.user.role === 'patient') return route('patient.profile.edit');
+
+    return route('profile.edit');
+});
+</script>
+
+<template>
+    <DropdownMenuLabel class="p-0 font-normal">
+        <div class="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+            <UserInfo :user="user" :show-email="true" />
+        </div>
+    </DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuGroup>
+        <DropdownMenuItem :as-child="true">
+            <Link class="block w-full" :href="profileRoute" as="button">
+                <Settings class="mr-2 h-4 w-4" />
+                Profile
+            </Link>
+        </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem :as-child="true">
+        <Link class="block w-full" method="post" :href="route('logout')" as="button">
+            <LogOut class="mr-2 h-4 w-4" />
+            Log out
+        </Link>
+    </DropdownMenuItem>
+</template>
